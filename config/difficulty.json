@@ -1,0 +1,15 @@
+{
+  "initial_attack_frequency": 0.3,
+  "max_attack_frequency": 2.0,
+  "attack_frequency_increment": 0.1,
+  "initial_speed_multiplier": 0.6,
+  "max_speed_multiplier": 1.5,
+  "speed_increment": 0.05,
+  "score_thresholds": [100, 300, 600, 1000, 1500, 2200, 3000],
+  "scaling_curve": "linear",
+  "smooth_transition_duration": 2.0,
+  "max_change_rate_per_second": 0.2,
+  "consecutive_hits_threshold": 5,
+  "adaptive_scaling_factor": 1.1,
+  "performance_window_size": 10
+}

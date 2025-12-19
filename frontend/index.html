@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Invaders - Retro Win95 Edition</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Win95 Window Container -->
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-text">Space Invaders - Retro Win95 Edition</div>
+            <div class="title-bar-controls">
+                <button class="title-bar-control" aria-label="Minimize"></button>
+                <button class="title-bar-control" aria-label="Maximize"></button>
+                <button class="title-bar-control close" aria-label="Close"></button>
+            </div>
+        </div>
+        
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <div class="menu-item">Game</div>
+            <div class="menu-item">Options</div>
+            <div class="menu-item">Help</div>
+        </div>
+        
+        <!-- Game Area -->
+        <div class="game-container">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-section">
+                    <span class="status-label">Score:</span>
+                    <span id="score-display" class="status-value">0</span>
+                </div>
+                <div class="status-section">
+                    <span class="status-label">Lives:</span>
+                    <span id="lives-display" class="status-value">3</span>
+                </div>
+                <div class="status-section">
+                    <span class="status-label">Level:</span>
+                    <span id="level-display" class="status-value">1</span>
+                </div>
+                <div class="status-section">
+                    <span class="status-label">FPS:</span>
+                    <span id="fps-display" class="status-value">60</span>
+                </div>
+            </div>
+            
+            <!-- Game Canvas Container -->
+            <div class="canvas-container">
+                <!-- Main Game Canvas -->
+                <canvas id="game-canvas" width="800" height="600"></canvas>
+                
+                <!-- Heatmap Overlay Canvas -->
+                <canvas id="heatmap-canvas" width="800" height="600"></canvas>
+                
+                <!-- UI Overlay -->
+                <div class="ui-overlay">
+                    <!-- Connection Status -->
+                    <div id="connection-status" class="connection-indicator disconnected">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Disconnected</span>
+                    </div>
+                    
+                    <!-- Game Messages -->
+                    <div id="game-messages" class="game-messages"></div>
+                </div>
+            </div>
+            
+            <!-- Control Instructions -->
+            <div class="controls-panel">
+                <div class="control-group">
+                    <span class="control-key">←→</span>
+                    <span class="control-desc">Move</span>
+                </div>
+                <div class="control-group">
+                    <span class="control-key">SPACE</span>
+                    <span class="control-desc">Shoot</span>
+                </div>
+                <div class="control-group">
+                    <span class="control-key">P</span>
+                    <span class="control-desc">Pause</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Game Over Dialog -->
+    <div id="game-over-dialog" class="dialog-overlay hidden">
+        <div class="dialog">
+            <div class="dialog-title-bar">
+                <div class="dialog-title">Game Over</div>
+            </div>
+            <div class="dialog-content">
+                <div class="dialog-message">
+                    <p>Your final score: <span id="final-score">0</span></p>
+                    <p id="high-score-message" class="hidden">Congratulations! New high score!</p>
+                </div>
+                <div class="dialog-input hidden" id="name-input-section">
+                    <label for="player-name">Enter your name:</label>
+                    <input type="text" id="player-name" maxlength="10" placeholder="Player">
+                </div>
+                <div class="dialog-buttons">
+                    <button id="play-again-btn" class="win95-button">Play Again</button>
+                    <button id="high-scores-btn" class="win95-button">High Scores</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- High Scores Dialog -->
+    <div id="high-scores-dialog" class="dialog-overlay hidden">
+        <div class="dialog">
+            <div class="dialog-title-bar">
+                <div class="dialog-title">High Scores</div>
+                <button class="dialog-close" id="close-high-scores">&times;</button>
+            </div>
+            <div class="dialog-content">
+                <div class="high-scores-list">
+                    <div class="high-score-header">
+                        <span class="rank-col">Rank</span>
+                        <span class="name-col">Name</span>
+                        <span class="score-col">Score</span>
+                        <span class="date-col">Date</span>
+                    </div>
+                    <div id="high-scores-content">
+                        <!-- High scores will be populated here -->
+                    </div>
+                </div>
+                <div class="dialog-buttons">
+                    <button id="close-high-scores-btn" class="win95-button">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Start Menu Dialog -->
+    <div id="start-menu-dialog" class="dialog-overlay">
+        <div class="dialog">
+            <div class="dialog-title-bar">
+                <div class="dialog-title">Space Invaders</div>
+            </div>
+            <div class="dialog-content">
+                <div class="start-menu">
+                    <h2>Retro Win95 Edition</h2>
+                    <p>Defend Earth from the alien invasion!</p>
+                    <p>Features AI-powered danger prediction heatmap.</p>
+                    <div class="dialog-buttons">
+                        <button id="start-game-btn" class="win95-button primary">Start Game</button>
+                        <button id="view-high-scores-btn" class="win95-button">High Scores</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-text">Connecting to game server...</div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/websocket-client.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/input-handler.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/audio-manager.js"></script>
+    <script src="js/game-client.js"></script>
+</body>
+</html>

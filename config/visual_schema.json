@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Visual Configuration Schema",
+  "description": "Schema for validating visual enhancement configuration files",
+  "type": "object",
+  "properties": {
+    "gradient_smoothness": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Smoothness of color transitions (0.0-1.0)"
+    },
+    "max_opacity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Maximum overlay transparency (0.0-1.0)"
+    },
+    "min_opacity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Minimum overlay transparency (0.0-1.0)"
+    },
+    "fade_duration": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 5.0,
+      "description": "Transition time in seconds"
+    },
+    "transition_easing": {
+      "type": "string",
+      "enum": ["linear", "ease_in", "ease_out", "ease_in_out"],
+      "description": "Easing function for transitions"
+    },
+    "color_scheme": {
+      "type": "object",
+      "properties": {
+        "low_danger": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Hex color for low danger level"
+        },
+        "medium_danger": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Hex color for medium danger level"
+        },
+        "high_danger": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Hex color for high danger level"
+        },
+        "critical_danger": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Hex color for critical danger level"
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Background color"
+        }
+      },
+      "required": ["low_danger", "medium_danger", "high_danger", "critical_danger", "background"],
+      "additionalProperties": false
+    },
+    "blend_mode": {
+      "type": "string",
+      "enum": ["additive", "multiply", "maximum", "average"],
+      "description": "How overlapping areas combine"
+    },
+    "danger_level_thresholds": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "Thresholds for danger level color mapping"
+    },
+    "difficulty_indicator_duration": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10.0,
+      "description": "How long to show difficulty changes (seconds)"
+    },
+    "threshold_notification_duration": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10.0,
+      "description": "Duration for threshold notifications (seconds)"
+    },
+    "highlight_intensity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Intensity of highlight effects (0.0-1.0)"
+    },
+    "threat_response_multiplier": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 3.0,
+      "description": "How much visuals adapt to threat level"
+    },
+    "max_visual_intensity": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Maximum visual effect intensity (0.0-1.0)"
+    }
+  },
+  "required": [
+    "gradient_smoothness",
+    "max_opacity",
+    "min_opacity",
+    "fade_duration",
+    "transition_easing",
+    "color_scheme",
+    "blend_mode",
+    "danger_level_thresholds",
+    "difficulty_indicator_duration",
+    "threshold_notification_duration",
+    "highlight_intensity",
+    "threat_response_multiplier",
+    "max_visual_intensity"
+  ],
+  "additionalProperties": false
+}

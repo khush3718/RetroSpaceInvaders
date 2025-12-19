@@ -1,0 +1,21 @@
+{
+  "gradient_smoothness": 0.5,
+  "max_opacity": 0.25,
+  "min_opacity": 0.05,
+  "fade_duration": 0.2,
+  "transition_easing": "linear",
+  "color_scheme": {
+    "low_danger": "#00AA00",
+    "medium_danger": "#AAAA00",
+    "high_danger": "#AA5500",
+    "critical_danger": "#AA0000",
+    "background": "#000000"
+  },
+  "blend_mode": "maximum",
+  "danger_level_thresholds": [0.3, 0.6, 0.8, 1.0],
+  "difficulty_indicator_duration": 1.5,
+  "threshold_notification_duration": 1.0,
+  "highlight_intensity": 0.4,
+  "threat_response_multiplier": 1.0,
+  "max_visual_intensity": 0.6
+}

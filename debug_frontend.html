@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Space Invaders Frontend</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .debug-panel {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .status {
+            padding: 5px 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        #console-output {
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Space Invaders Frontend Debug</h1>
+    
+    <div class="debug-panel">
+        <h3>Connection Status</h3>
+        <div id="connection-status" class="status warning">Checking...</div>
+        <button onclick="testConnection()">Test WebSocket Connection</button>
+        <button onclick="testServer()">Test Server Response</button>
+    </div>
+    
+    <div class="debug-panel">
+        <h3>JavaScript Loading</h3>
+        <div id="js-status" class="status warning">Checking...</div>
+        <button onclick="testJavaScript()">Test JavaScript Classes</button>
+        <button onclick="testGameClient()">Test Game Client</button>
+    </div>
+    
+    <div class="debug-panel">
+        <h3>UI Elements</h3>
+        <div id="ui-status" class="status warning">Checking...</div>
+        <button onclick="testUIElements()">Test UI Elements</button>
+        <button onclick="simulateButtonClick()">Simulate Start Game Click</button>
+    </div>
+    
+    <div class="debug-panel">
+        <h3>Console Output</h3>
+        <div id="console-output"></div>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <script>
+        // Capture console output
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToConsole(message, type = 'log') {
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#f00' : type === 'warn' ? '#ff0' : '#0f0';
+            output.innerHTML += `<span style="color: ${color}">[${timestamp}] ${type.toUpperCase()}: ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToConsole(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToConsole(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToConsole(args.join(' '), 'warn');
+        };
+        
+        function updateStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+        
+        function testConnection() {
+            console.log('Testing WebSocket connection to ws://localhost:8765...');
+            
+            try {
+                const ws = new WebSocket('ws://localhost:8765');
+                
+                ws.onopen = function() {
+                    console.log('WebSocket connection successful!');
+                    updateStatus('connection-status', 'WebSocket connection successful', 'success');
+                    ws.close();
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('WebSocket connection failed:', error);
+                    updateStatus('connection-status', 'WebSocket connection failed - Is server running?', 'error');
+                };
+                
+                ws.onclose = function(event) {
+                    if (event.code !== 1000) {
+                        console.error('WebSocket closed unexpectedly:', event.code, event.reason);
+                        updateStatus('connection-status', `WebSocket closed: ${event.code} ${event.reason}`, 'error');
+                    }
+                };
+                
+                // Timeout after 5 seconds
+                setTimeout(() => {
+                    if (ws.readyState === WebSocket.CONNECTING) {
+                        console.error('WebSocket connection timeout');
+                        updateStatus('connection-status', 'Connection timeout - Server not responding', 'error');
+                        ws.close();
+                    }
+                }, 5000);
+                
+            } catch (error) {
+                console.error('Failed to create WebSocket:', error);
+                updateStatus('connection-status', 'Failed to create WebSocket', 'error');
+            }
+        }
+        
+        function testServer() {
+            console.log('Testing if server is running on localhost:8765...');
+            
+            // Try to connect and send a test message
+            try {
+                const ws = new WebSocket('ws://localhost:8765');
+                
+                ws.onopen = function() {
+                    console.log('Connected to server, sending test message...');
+                    ws.send(JSON.stringify({
+                        type: 'connect',
+                        timestamp: Date.now(),
+                        data: { client_type: 'debug_test' }
+                    }));
+                };
+                
+                ws.onmessage = function(event) {
+                    console.log('Received message from server:', event.data);
+                    updateStatus('connection-status', 'Server is responding correctly', 'success');
+                    ws.close();
+                };
+                
+                ws.onerror = function(error) {
+                    console.error('Server test failed:', error);
+                    updateStatus('connection-status', 'Server test failed', 'error');
+                };
+                
+            } catch (error) {
+                console.error('Server test error:', error);
+                updateStatus('connection-status', 'Cannot reach server', 'error');
+            }
+        }
+        
+        function testJavaScript() {
+            console.log('Testing JavaScript class loading...');
+            
+            const classes = [
+                'WebSocketClient',
+                'SpriteRenderer', 
+                'InputHandler',
+                'UIManager',
+                'AudioManager',
+                'GameClient'
+            ];
+            
+            let allLoaded = true;
+            
+            classes.forEach(className => {
+                if (typeof window[className] !== 'undefined') {
+                    console.log(`✓ ${className} class loaded`);
+                } else {
+                    console.error(`✗ ${className} class not found`);
+                    allLoaded = false;
+                }
+            });
+            
+            if (allLoaded) {
+                updateStatus('js-status', 'All JavaScript classes loaded successfully', 'success');
+            } else {
+                updateStatus('js-status', 'Some JavaScript classes failed to load', 'error');
+            }
+        }
+        
+        function testGameClient() {
+            console.log('Testing GameClient initialization...');
+            
+            if (typeof window.gameClient !== 'undefined') {
+                console.log('✓ GameClient instance exists');
+                console.log('GameClient stats:', window.gameClient.getGameStats());
+                updateStatus('js-status', 'GameClient initialized successfully', 'success');
+            } else {
+                console.error('✗ GameClient instance not found');
+                updateStatus('js-status', 'GameClient not initialized', 'error');
+            }
+        }
+        
+        function testUIElements() {
+            console.log('Testing UI elements...');
+            
+            // Test if we can find key elements
+            const elements = [
+                'start-game-btn',
+                'play-again-btn', 
+                'game-canvas',
+                'heatmap-canvas'
+            ];
+            
+            let allFound = true;
+            
+            elements.forEach(elementId => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    console.log(`✓ Found element: ${elementId}`);
+                } else {
+                    console.error(`✗ Missing element: ${elementId}`);
+                    allFound = false;
+                }
+            });
+            
+            if (allFound) {
+                updateStatus('ui-status', 'All UI elements found', 'success');
+            } else {
+                updateStatus('ui-status', 'Some UI elements missing', 'error');
+            }
+        }
+        
+        function simulateButtonClick() {
+            console.log('Simulating start game button click...');
+            
+            // Dispatch the custom event that the game client listens for
+            const event = new CustomEvent('startGame');
+            document.dispatchEvent(event);
+            console.log('startGame event dispatched');
+            
+            // Also try direct button click if it exists
+            const startBtn = document.getElementById('start-game-btn');
+            if (startBtn) {
+                startBtn.click();
+                console.log('Direct button click simulated');
+            } else {
+                console.warn('start-game-btn element not found for direct click');
+            }
+        }
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        // Auto-run initial tests
+        window.addEventListener('load', () => {
+            console.log('Debug page loaded, running initial tests...');
+            setTimeout(() => {
+                testJavaScript();
+                testConnection();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

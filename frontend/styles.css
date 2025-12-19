@@ -1,0 +1,530 @@
+/* Win95 Retro Space Invaders Styling */
+
+/* Win95 Color Palette */
+:root {
+    --win95-gray: #c0c0c0;
+    --win95-dark-gray: #808080;
+    --win95-light-gray: #dfdfdf;
+    --win95-white: #ffffff;
+    --win95-black: #000000;
+    --win95-blue: #0000ff;
+    --win95-dark-blue: #000080;
+    --win95-red: #ff0000;
+    --win95-green: #008000;
+    --win95-yellow: #ffff00;
+    --win95-magenta: #ff00ff;
+    --win95-cyan: #00ffff;
+    
+    /* Game specific colors */
+    --danger-red: rgba(255, 0, 0, 0.3);
+    --danger-orange: rgba(255, 165, 0, 0.2);
+    --danger-yellow: rgba(255, 255, 0, 0.1);
+}
+
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'MS Sans Serif', sans-serif;
+    font-size: 11px;
+    background: var(--win95-dark-gray);
+    color: var(--win95-black);
+    overflow: hidden;
+    cursor: default;
+}
+
+/* Win95 Window Styling */
+.window {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 820px;
+    height: 680px;
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-gray);
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Title Bar */
+.title-bar {
+    height: 18px;
+    background: linear-gradient(90deg, var(--win95-dark-blue) 0%, var(--win95-blue) 100%);
+    color: var(--win95-white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.title-bar-text {
+    padding-left: 4px;
+}
+
+.title-bar-controls {
+    display: flex;
+    gap: 2px;
+}
+
+.title-bar-control {
+    width: 16px;
+    height: 14px;
+    background: var(--win95-gray);
+    border: 1px outset var(--win95-gray);
+    font-size: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title-bar-control:active {
+    border: 1px inset var(--win95-gray);
+}
+
+.title-bar-control.close::after {
+    content: '×';
+    font-weight: bold;
+}
+
+/* Menu Bar */
+.menu-bar {
+    height: 20px;
+    background: var(--win95-gray);
+    border-bottom: 1px solid var(--win95-dark-gray);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.menu-item {
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.menu-item:hover {
+    background: var(--win95-dark-blue);
+    color: var(--win95-white);
+}
+
+/* Game Container */
+.game-container {
+    height: calc(100% - 38px);
+    display: flex;
+    flex-direction: column;
+    background: var(--win95-gray);
+}
+
+/* Status Bar */
+.status-bar {
+    height: 24px;
+    background: var(--win95-gray);
+    border: 1px inset var(--win95-gray);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 20px;
+    font-size: 11px;
+}
+
+.status-section {
+    display: flex;
+    gap: 4px;
+}
+
+.status-label {
+    font-weight: bold;
+}
+
+.status-value {
+    color: var(--win95-dark-blue);
+    font-weight: bold;
+    min-width: 40px;
+}
+
+/* Canvas Container */
+.canvas-container {
+    flex: 1;
+    position: relative;
+    background: var(--win95-black);
+    border: 2px inset var(--win95-gray);
+    margin: 4px;
+    overflow: hidden;
+}
+
+#game-canvas, #heatmap-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: var(--win95-black);
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+#heatmap-canvas {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+/* UI Overlay */
+.ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Connection Status */
+.connection-indicator {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--win95-gray);
+    border: 1px inset var(--win95-gray);
+    padding: 2px 6px;
+    font-size: 10px;
+    pointer-events: auto;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--win95-red);
+}
+
+.connection-indicator.connected .status-dot {
+    background: var(--win95-green);
+}
+
+.connection-indicator.connecting .status-dot {
+    background: var(--win95-yellow);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* Game Messages */
+.game-messages {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--win95-white);
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    pointer-events: auto;
+}
+
+/* Controls Panel */
+.controls-panel {
+    height: 32px;
+    background: var(--win95-gray);
+    border-top: 1px solid var(--win95-dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 10px;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.control-key {
+    background: var(--win95-white);
+    border: 1px inset var(--win95-gray);
+    padding: 2px 6px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 9px;
+}
+
+.control-desc {
+    color: var(--win95-dark-blue);
+}
+
+/* Win95 Button Styling */
+.win95-button {
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-gray);
+    color: var(--win95-black);
+    font-family: 'MS Sans Serif', sans-serif;
+    font-size: 11px;
+    padding: 4px 12px;
+    cursor: pointer;
+    min-width: 75px;
+}
+
+.win95-button:hover {
+    background: var(--win95-light-gray);
+}
+
+.win95-button:active {
+    border: 2px inset var(--win95-gray);
+}
+
+.win95-button.primary {
+    font-weight: bold;
+    border: 3px outset var(--win95-gray);
+}
+
+.win95-button:disabled {
+    color: var(--win95-dark-gray);
+    cursor: not-allowed;
+}
+
+/* Dialog Styling */
+.dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.dialog {
+    background: var(--win95-gray);
+    border: 2px outset var(--win95-gray);
+    box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+    min-width: 300px;
+    max-width: 500px;
+}
+
+.dialog-title-bar {
+    height: 18px;
+    background: linear-gradient(90deg, var(--win95-dark-blue) 0%, var(--win95-blue) 100%);
+    color: var(--win95-white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.dialog-title {
+    padding-left: 4px;
+}
+
+.dialog-close {
+    width: 16px;
+    height: 14px;
+    background: var(--win95-gray);
+    border: 1px outset var(--win95-gray);
+    color: var(--win95-black);
+    cursor: pointer;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog-close:active {
+    border: 1px inset var(--win95-gray);
+}
+
+.dialog-content {
+    padding: 16px;
+}
+
+.dialog-message {
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.dialog-input {
+    margin-bottom: 16px;
+}
+
+.dialog-input label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.dialog-input input {
+    width: 100%;
+    padding: 2px 4px;
+    border: 2px inset var(--win95-gray);
+    background: var(--win95-white);
+    font-family: 'MS Sans Serif', sans-serif;
+    font-size: 11px;
+}
+
+.dialog-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+/* Start Menu Specific */
+.start-menu {
+    text-align: center;
+}
+
+.start-menu h2 {
+    color: var(--win95-dark-blue);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.start-menu p {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* High Scores Dialog */
+.high-scores-list {
+    margin-bottom: 16px;
+}
+
+.high-score-header {
+    display: grid;
+    grid-template-columns: 40px 100px 80px 80px;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--win95-dark-gray);
+    font-weight: bold;
+    background: var(--win95-light-gray);
+}
+
+.high-score-entry {
+    display: grid;
+    grid-template-columns: 40px 100px 80px 80px;
+    gap: 8px;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--win95-light-gray);
+}
+
+.high-score-entry:nth-child(even) {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.rank-col, .name-col, .score-col, .date-col {
+    text-align: center;
+    font-size: 10px;
+}
+
+/* Loading Screen */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--win95-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.loading-text {
+    font-size: 14px;
+    margin-bottom: 16px;
+    color: var(--win95-black);
+}
+
+.loading-bar {
+    width: 200px;
+    height: 20px;
+    border: 2px inset var(--win95-gray);
+    background: var(--win95-white);
+    position: relative;
+    overflow: hidden;
+}
+
+.loading-progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--win95-blue) 0%, var(--win95-dark-blue) 100%);
+    width: 0%;
+    animation: loading 2s ease-in-out infinite;
+}
+
+@keyframes loading {
+    0% { width: 0%; }
+    50% { width: 70%; }
+    100% { width: 100%; }
+}
+
+/* Utility Classes */
+.hidden {
+    display: none !important;
+}
+
+.pixelated {
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 900px) {
+    .window {
+        width: 95vw;
+        height: 95vh;
+        top: 2.5vh;
+        left: 2.5vw;
+        transform: none;
+    }
+    
+    #game-canvas, #heatmap-canvas {
+        width: 100%;
+        height: auto;
+    }
+}
+
+/* Scrollbar styling for Win95 look */
+::-webkit-scrollbar {
+    width: 16px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--win95-gray);
+    border: 1px inset var(--win95-gray);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--win95-gray);
+    border: 1px outset var(--win95-gray);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--win95-light-gray);
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--win95-gray);
+}

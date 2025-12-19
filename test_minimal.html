@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Space Invaders Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #status {
+            margin: 20px 0;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ccc;
+        }
+        #log {
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Minimal Space Invaders Test</h1>
+    
+    <div id="status">
+        <div>Connection: <span id="connection-status">Disconnected</span></div>
+        <div>Game Status: <span id="game-status">Unknown</span></div>
+    </div>
+    
+    <button onclick="testConnection()">Test Connection</button>
+    <button onclick="sendStartGame()">Send Start Game</button>
+    <button onclick="clearLog()">Clear Log</button>
+    
+    <div id="log"></div>
+
+    <script>
+        let ws = null;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        function updateStatus(elementId, text) {
+            document.getElementById(elementId).textContent = text;
+        }
+        
+        function testConnection() {
+            log('Attempting to connect to ws://localhost:8765...');
+            
+            try {
+                ws = new WebSocket('ws://localhost:8765');
+                
+                ws.onopen = function(event) {
+                    log('WebSocket connected successfully!');
+                    updateStatus('connection-status', 'Connected');
+                    
+                    // Send connect message
+                    const connectMsg = {
+                        type: 'connect',
+                        timestamp: Date.now(),
+                        data: { client_type: 'minimal_test' }
+                    };
+                    ws.send(JSON.stringify(connectMsg));
+                    log('Sent connect message');
+                };
+                
+                ws.onmessage = function(event) {
+                    log('Received message: ' + event.data);
+                    
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'game_state') {
+                            const gameState = data.data;
+                            updateStatus('game-status', gameState.game_status || 'Unknown');
+                            log(`Game status: ${gameState.game_status}`);
+                            log(`Score: ${gameState.score}`);
+                            log(`Player exists: ${gameState.player ? 'Yes' : 'No'}`);
+                            if (gameState.invaders) {
+                                log(`Invaders count: ${gameState.invaders.length}`);
+                            }
+                        }
+                    } catch (e) {
+                        log('Error parsing message: ' + e.message);
+                    }
+                };
+                
+                ws.onerror = function(error) {
+                    log('WebSocket error: ' + error);
+                    updateStatus('connection-status', 'Error');
+                };
+                
+                ws.onclose = function(event) {
+                    log(`WebSocket closed: ${event.code} ${event.reason}`);
+                    updateStatus('connection-status', 'Disconnected');
+                };
+                
+            } catch (error) {
+                log('Failed to create WebSocket: ' + error.message);
+            }
+        }
+        
+        function sendStartGame() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                log('WebSocket not connected. Connect first.');
+                return;
+            }
+            
+            log('Sending start_game command...');
+            
+            const startMsg = {
+                type: 'input',
+                timestamp: Date.now(),
+                data: { command: 'start_game' }
+            };
+            
+            ws.send(JSON.stringify(startMsg));
+            log('Start game message sent');
+        }
+        
+        function clearLog() {
+            document.getElementById('log').textContent = '';
+        }
+        
+        // Auto-connect on page load
+        window.addEventListener('load', () => {
+            log('Page loaded. Click "Test Connection" to connect to server.');
+        });
+    </script>
+</body>
+</html>
